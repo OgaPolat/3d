@@ -120,6 +120,7 @@ function App() {
   const [activeRoom, setActiveRoom] = useState('The moments we keep');
   const [loadedArtworkCount, setLoadedArtworkCount] = useState(0);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [joystickVisual, setJoystickVisual] = useState<TouchVector>({ x: 0, y: 0 });
   const activeRoomRef = useRef('The moments we keep');
   const joystickRef = useRef<TouchVector>({ x: 0, y: 0 });
   const enteredRef = useRef(entered);
@@ -335,18 +336,18 @@ function App() {
     };
 
     // Three connected exhibitions: the main salon, a travel wing and a people wing.
-    addArtwork(artworks[0], new THREE.Vector3(-7.2, 2.7, -8.15), 0, 2.7, 1.9);
-    addArtwork(artworks[1], new THREE.Vector3(-2.35, 2.7, -8.15), 0, 2.7, 1.9);
-    addArtwork(artworks[2], new THREE.Vector3(2.35, 2.7, -8.15), 0, 2.7, 1.9);
-    addArtwork(artworks[3], new THREE.Vector3(7.2, 2.7, -8.15), 0, 2.7, 1.9);
-    addArtwork(artworks[4], new THREE.Vector3(-10.15, 2.65, -5.6), Math.PI / 2, 2.5, 1.85);
-    addArtwork(artworks[5], new THREE.Vector3(10.15, 2.65, -5.6), -Math.PI / 2, 2.5, 1.85);
+    addArtwork(artworks[0], new THREE.Vector3(-7.2, 2.7, -8.76), 0, 2.7, 1.9);
+    addArtwork(artworks[1], new THREE.Vector3(-2.35, 2.7, -8.76), 0, 2.7, 1.9);
+    addArtwork(artworks[2], new THREE.Vector3(2.35, 2.7, -8.76), 0, 2.7, 1.9);
+    addArtwork(artworks[3], new THREE.Vector3(7.2, 2.7, -8.76), 0, 2.7, 1.9);
+    addArtwork(artworks[4], new THREE.Vector3(-10.76, 2.65, -5.6), Math.PI / 2, 2.5, 1.85);
+    addArtwork(artworks[5], new THREE.Vector3(10.76, 2.65, -5.6), -Math.PI / 2, 2.5, 1.85);
 
     // Artworks continue into both side galleries so the visitor has a reason to explore.
     addArtwork(artworks[6], new THREE.Vector3(-24.82, 2.65, -1.8), Math.PI / 2, 2.8, 2.0);
     addArtwork(artworks[7], new THREE.Vector3(24.82, 2.65, -1.8), -Math.PI / 2, 2.8, 2.0);
-    addArtwork(artworks[8], new THREE.Vector3(-18, 2.7, -8.15), 0, 2.8, 2.0);
-    addArtwork(artworks[9], new THREE.Vector3(18, 2.7, -8.15), 0, 2.8, 2.0);
+    addArtwork(artworks[8], new THREE.Vector3(-18, 2.7, -8.76), 0, 2.8, 2.0);
+    addArtwork(artworks[9], new THREE.Vector3(18, 2.7, -8.76), 0, 2.8, 2.0);
 
     // Small room plaques help visitors understand the exhibition layout at each threshold.
     const makeRoomPlaque = (label: string, x: number, rotationY: number) => {
@@ -630,7 +631,9 @@ function App() {
     const dy = event.clientY - cy;
     const distance = Math.max(1, Math.hypot(dx, dy));
     const scale = Math.min(1, radius / distance);
-    joystickRef.current = { x: (dx * scale) / radius, y: (dy * scale) / radius };
+    const nextVector = { x: (dx * scale) / radius, y: (dy * scale) / radius };
+    joystickRef.current = nextVector;
+    setJoystickVisual(nextVector);
   };
 
   return (
@@ -699,8 +702,8 @@ function App() {
             <div className="control-separator" />
             <div className="control-pair"><kbd>SHIFT</kbd><span>WALK FASTER</span></div>
           </div>
-          <div className="mobile-joystick" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); handleJoystick(e); }} onPointerMove={(e) => { if (e.buttons) handleJoystick(e); }} onPointerUp={() => { joystickRef.current = { x: 0, y: 0 }; }} onPointerCancel={() => { joystickRef.current = { x: 0, y: 0 }; }}>
-            <div className="joystick-ring"><div className="joystick-knob" /></div>
+          <div className="mobile-joystick" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); handleJoystick(e); }} onPointerMove={(e) => { if (e.buttons) handleJoystick(e); }} onPointerUp={() => { joystickRef.current = { x: 0, y: 0 }; setJoystickVisual({ x: 0, y: 0 }); }} onPointerCancel={() => { joystickRef.current = { x: 0, y: 0 }; setJoystickVisual({ x: 0, y: 0 }); }}>
+            <div className="joystick-ring"><div className="joystick-knob" style={{ transform: `translate(${joystickVisual.x * 25}px, ${joystickVisual.y * 25}px)` }} /></div>
           </div>
           <button className="exit-button" onClick={() => { setEntered(false); setSelectedArtwork(null); }} aria-label="Return to entrance">EXIT <span>↗</span></button>
         </>
