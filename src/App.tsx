@@ -72,7 +72,7 @@ const artworks: Artwork[] = [
     subtitle: 'Nothing else to do',
     description: 'A quiet corner of the world, made memorable by the people and conversations around it.',
     year: 'Little moments collection',
-    image: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1100&q=88',
+    image: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1100&q=88',
     credit: 'Sample photograph via Unsplash',
   },
   {
@@ -118,6 +118,8 @@ function App() {
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const [activeRoom, setActiveRoom] = useState('The moments we keep');
+  const [loadedArtworkCount, setLoadedArtworkCount] = useState(0);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const activeRoomRef = useRef('The moments we keep');
   const joystickRef = useRef<TouchVector>({ x: 0, y: 0 });
   const enteredRef = useRef(entered);
@@ -136,8 +138,19 @@ function App() {
     const camera = new THREE.PerspectiveCamera(52, mount.clientWidth / mount.clientHeight, 0.1, 100);
     camera.position.set(0, 3.4, 9.4);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    const isCompactDevice = window.matchMedia('(max-width: 760px)').matches;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isCompactDevice,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setWebglUnavailable(true);
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isCompactDevice ? 1.35 : 1.8));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -149,6 +162,16 @@ function App() {
 
     const hemi = new THREE.HemisphereLight(0xf3eadb, 0x292624, 1.8);
     scene.add(hemi);
+    const galleryKeyLight = new THREE.DirectionalLight(0xffead0, 1.1);
+    galleryKeyLight.position.set(-7, 10, 8);
+    galleryKeyLight.castShadow = true;
+    galleryKeyLight.shadow.mapSize.set(1024, 1024);
+    galleryKeyLight.shadow.camera.left = -30;
+    galleryKeyLight.shadow.camera.right = 30;
+    galleryKeyLight.shadow.camera.top = 16;
+    galleryKeyLight.shadow.camera.bottom = -16;
+    galleryKeyLight.shadow.bias = -0.0003;
+    scene.add(galleryKeyLight);
     const ambient = new THREE.AmbientLight(0xffffff, 0.42);
     scene.add(ambient);
 
@@ -239,6 +262,11 @@ function App() {
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin('anonymous');
     const artworkPlanes: THREE.Object3D[] = [];
+    let completedArtworkLoads = 0;
+    const markArtworkReady = () => {
+      completedArtworkLoads += 1;
+      setLoadedArtworkCount(completedArtworkLoads);
+    };
 
     const makeCaptionTexture = (art: Artwork) => {
       const canvas = document.createElement('canvas');
@@ -291,8 +319,10 @@ function App() {
         texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
         mat.map = texture;
         mat.needsUpdate = true;
+        markArtworkReady();
       }, undefined, () => {
-        // Keep the elegant generated fallback if an external sample image is unavailable.
+        // Keep the elegant generated frame texture if an external sample image is unavailable.
+        markArtworkReady();
       });
 
       const caption = new THREE.Mesh(
@@ -313,10 +343,38 @@ function App() {
     addArtwork(artworks[5], new THREE.Vector3(10.15, 2.65, -5.6), -Math.PI / 2, 2.5, 1.85);
 
     // Artworks continue into both side galleries so the visitor has a reason to explore.
-    addArtwork(artworks[6], new THREE.Vector3(-24.15, 2.65, -1.8), Math.PI / 2, 2.8, 2.0);
-    addArtwork(artworks[7], new THREE.Vector3(24.15, 2.65, -1.8), -Math.PI / 2, 2.8, 2.0);
+    addArtwork(artworks[6], new THREE.Vector3(-24.82, 2.65, -1.8), Math.PI / 2, 2.8, 2.0);
+    addArtwork(artworks[7], new THREE.Vector3(24.82, 2.65, -1.8), -Math.PI / 2, 2.8, 2.0);
     addArtwork(artworks[8], new THREE.Vector3(-18, 2.7, -8.15), 0, 2.8, 2.0);
     addArtwork(artworks[9], new THREE.Vector3(18, 2.7, -8.15), 0, 2.8, 2.0);
+
+    // Small room plaques help visitors understand the exhibition layout at each threshold.
+    const makeRoomPlaque = (label: string, x: number, rotationY: number) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#292722';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#b89a72';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(9, 9, canvas.width - 18, canvas.height - 18);
+      ctx.fillStyle = '#e9dece';
+      ctx.font = '600 30px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(label.toUpperCase(), 320, 78);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const plaque = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.7, 0.54),
+        new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),
+      );
+      plaque.position.set(x, 4.55, 0);
+      plaque.rotation.y = rotationY;
+      scene.add(plaque);
+    };
+    makeRoomPlaque('Journeys & Places', -10.72, Math.PI / 2);
+    makeRoomPlaque('Little Moments', 10.72, -Math.PI / 2);
 
     // Minimal bench and sculptural planters keep the room from feeling like an empty test scene.
     const benchWood = new THREE.MeshStandardMaterial({ color: '#534235', roughness: 0.48 });
@@ -579,6 +637,14 @@ function App() {
     <main className="app-shell">
       <div className="scene-mount" ref={mountRef} aria-label="Interactive three-dimensional photo gallery" />
 
+      {webglUnavailable && (
+        <div className="webgl-warning" role="alert">
+          <div className="eyebrow">A QUICK NOTE</div>
+          <h2>This gallery needs WebGL.</h2>
+          <p>Try a recent version of Chrome, Safari or Firefox with hardware acceleration enabled.</p>
+        </div>
+      )}
+
       <div className={`topbar ${entered ? 'topbar-visible' : ''}`}>
         <div className="brand-lockup">
           <span className="brand-mark">A</span>
@@ -601,6 +667,10 @@ function App() {
           <button className="enter-button" onClick={() => setEntered(true)}>
             <span>Enter the gallery</span><span className="button-arrow">↗</span>
           </button>
+          <div className="asset-status">
+            <div className="asset-progress"><span style={{ width: `${(loadedArtworkCount / artworks.length) * 100}%` }} /></div>
+            <div>{loadedArtworkCount === artworks.length ? 'COLLECTION READY' : `PREPARING COLLECTION · ${loadedArtworkCount}/${artworks.length}`}</div>
+          </div>
           <div className="welcome-footnote">BEST EXPERIENCED WITH HEADPHONES · DESKTOP OR MOBILE</div>
         </section>
       )}
@@ -640,7 +710,16 @@ function App() {
         <div className="artwork-overlay" role="dialog" aria-modal="true" aria-label={selectedArtwork.title} onClick={() => setSelectedArtwork(null)}>
           <div className="artwork-card" onClick={(e) => e.stopPropagation()}>
             <button className="close-artwork" onClick={() => setSelectedArtwork(null)} aria-label="Close artwork">×</button>
-            <div className="artwork-image-wrap"><img src={selectedArtwork.image} alt={selectedArtwork.title} /></div>
+            <div className="artwork-image-wrap">
+              <img
+                src={selectedArtwork.image}
+                alt={selectedArtwork.title}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = `${import.meta.env.BASE_URL}artwork-fallback.svg`;
+                }}
+              />
+            </div>
             <div className="artwork-details">
               <div className="eyebrow">{selectedArtwork.year}</div>
               <h2>{selectedArtwork.title}</h2>
