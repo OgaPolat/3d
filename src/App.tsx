@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 
 type Artwork = {
@@ -358,13 +358,13 @@ function App() {
     let pointerStartX = 0;
     let pointerStartY = 0;
     let yaw = 0;
-    const onPointerDown = (event: PointerEvent) => {
+    const onPointerDown = (event: globalThis.PointerEvent) => {
       pointerDown = true;
       dragged = false;
       lastX = pointerStartX = event.clientX;
       lastY = pointerStartY = event.clientY;
     };
-    const onPointerMove = (event: PointerEvent) => {
+    const onPointerMove = (event: globalThis.PointerEvent) => {
       if (!pointerDown) return;
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
@@ -376,7 +376,7 @@ function App() {
       lastX = event.clientX;
       lastY = event.clientY;
     };
-    const onPointerUp = (event: PointerEvent) => {
+    const onPointerUp = (event: globalThis.PointerEvent) => {
       if (!pointerDown) return;
       pointerDown = false;
       if (!dragged && enteredRef.current) {
@@ -485,7 +485,7 @@ function App() {
     };
   }, []);
 
-  const handleJoystick = (event: PointerEvent<HTMLDivElement>) => {
+  const handleJoystick = (event: ReactPointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const radius = rect.width * 0.34;
     const cx = rect.left + rect.width / 2;
