@@ -66,11 +66,49 @@ const artworks: Artwork[] = [
     image: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1100&q=88',
     credit: 'Sample photograph via Unsplash',
   },
+  {
+    id: 'slow-morning',
+    title: 'A slow morning',
+    subtitle: 'Nothing else to do',
+    description: 'A quiet corner of the world, made memorable by the people and conversations around it.',
+    year: 'Little moments collection',
+    image: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1100&q=88',
+    credit: 'Sample photograph via Unsplash',
+  },
+  {
+    id: 'open-road',
+    title: 'The open road',
+    subtitle: 'Somewhere new',
+    description: 'A reminder that every journey begins with the decision to take the first step.',
+    year: 'Journeys collection',
+    image: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1100&q=88',
+    credit: 'Sample photograph via Unsplash',
+  },
+  {
+    id: 'blue-hour',
+    title: 'The blue hour',
+    subtitle: 'Between day and night',
+    description: 'The world slows down, the light changes, and an ordinary evening becomes a keepsake.',
+    year: 'Places collection',
+    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1100&q=88',
+    credit: 'Sample photograph via Unsplash',
+  },
+  {
+    id: 'together-again',
+    title: 'Together, again',
+    subtitle: 'The best kind of familiar',
+    description: 'The most meaningful places are often the ones where we find each other.',
+    year: 'People collection',
+    image: 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1100&q=88',
+    credit: 'Sample photograph via Unsplash',
+  },
 ];
 
-const wallWidth = 22;
+const wallWidth = 50;
 const wallDepth = 18;
 const roomHeight = 5.4;
+const roomHalfWidth = 11;
+const wingHalfWidth = 25;
 
 type TouchVector = { x: number; y: number };
 
@@ -79,6 +117,8 @@ function App() {
   const [entered, setEntered] = useState(false);
   const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
   const [hintVisible, setHintVisible] = useState(true);
+  const [activeRoom, setActiveRoom] = useState('The moments we keep');
+  const activeRoomRef = useRef('The moments we keep');
   const joystickRef = useRef<TouchVector>({ x: 0, y: 0 });
   const enteredRef = useRef(entered);
   const selectedArtworkRef = useRef(selectedArtwork);
@@ -134,12 +174,23 @@ function App() {
     makeBox('gallery floor', [wallWidth, 0.28, wallDepth], [0, -0.14, 0], floorMat);
     makeBox('gallery ceiling', [wallWidth, 0.24, wallDepth], [0, roomHeight, 0], new THREE.MeshStandardMaterial({ color: '#b9b0a3', roughness: 0.95 }));
     makeBox('back wall', [wallWidth, roomHeight, 0.34], [0, roomHeight / 2, -wallDepth / 2], wallMat);
-    makeBox('left wall', [0.34, roomHeight, wallDepth], [-wallWidth / 2, roomHeight / 2, 0], wallMat);
-    makeBox('right wall', [0.34, roomHeight, wallDepth], [wallWidth / 2, roomHeight / 2, 0], wallMat);
+    makeBox('left outer wall', [0.34, roomHeight, wallDepth], [-wingHalfWidth, roomHeight / 2, 0], wallMat);
+    makeBox('right outer wall', [0.34, roomHeight, wallDepth], [wingHalfWidth, roomHeight / 2, 0], wallMat);
 
-    // A broad entrance opening gives the room a museum-like threshold.
+    // Two open thresholds connect the central salon to the side exhibitions.
+    // Each partition is split into a front and rear wall section, leaving a generous doorway.
+    makeBox('left partition rear', [0.34, roomHeight, 6.4], [-roomHalfWidth, roomHeight / 2, -5.8], wallMat);
+    makeBox('left partition front', [0.34, roomHeight, 6.4], [-roomHalfWidth, roomHeight / 2, 5.8], wallMat);
+    makeBox('right partition rear', [0.34, roomHeight, 6.4], [roomHalfWidth, roomHeight / 2, -5.8], wallMat);
+    makeBox('right partition front', [0.34, roomHeight, 6.4], [roomHalfWidth, roomHeight / 2, 5.8], wallMat);
+    makeBox('left doorway lintel', [0.34, 0.36, 5.2], [-roomHalfWidth, roomHeight - 0.18, 0], wallMat);
+    makeBox('right doorway lintel', [0.34, 0.36, 5.2], [roomHalfWidth, roomHeight - 0.18, 0], wallMat);
+
+    // A broad central entrance plus solid front walls around each side gallery.
     makeBox('entry left wall', [7.1, roomHeight, 0.34], [-7.45, roomHeight / 2, wallDepth / 2], wallMat);
     makeBox('entry right wall', [7.1, roomHeight, 0.34], [7.45, roomHeight / 2, wallDepth / 2], wallMat);
+    makeBox('left wing front wall', [14, roomHeight, 0.34], [-18, roomHeight / 2, wallDepth / 2], wallMat);
+    makeBox('right wing front wall', [14, roomHeight, 0.34], [18, roomHeight / 2, wallDepth / 2], wallMat);
     makeBox('entry lintel', [7.8, 0.42, 0.34], [0, roomHeight - 0.21, wallDepth / 2], wallMat);
 
     // Fine architectural trim and ceiling rails.
@@ -148,6 +199,8 @@ function App() {
     makeBox('right brass baseboard', [0.08, 0.12, wallDepth], [wallWidth / 2 - 0.2, 0.12, 0], trimMat);
     makeBox('ceiling rail left', [0.08, 0.08, wallDepth - 1], [-8.8, roomHeight - 0.24, 0], trimMat);
     makeBox('ceiling rail right', [0.08, 0.08, wallDepth - 1], [8.8, roomHeight - 0.24, 0], trimMat);
+    makeBox('left exhibition rail', [0.08, 0.08, wallDepth - 1], [-18, roomHeight - 0.24, 0], trimMat);
+    makeBox('right exhibition rail', [0.08, 0.08, wallDepth - 1], [18, roomHeight - 0.24, 0], trimMat);
 
     const addSpot = (x: number, z: number, targetX: number, targetZ: number) => {
       const spot = new THREE.SpotLight(0xffe1b8, 78, 16, Math.PI / 5.5, 0.45, 1.4);
@@ -157,8 +210,12 @@ function App() {
       scene.add(spot, spot.target);
     };
     [-6.5, -2.2, 2.2, 6.5].forEach((x) => addSpot(x, -4.5, x, -8.3));
-    addSpot(-9.4, 0, -10, 0);
-    addSpot(9.4, 0, 10, 0);
+    addSpot(-9.4, -4.5, -10, -5.6);
+    addSpot(9.4, -4.5, 10, -5.6);
+    addSpot(-18, -4.5, -18, -8.3);
+    addSpot(18, -4.5, 18, -8.3);
+    addSpot(-23, 0, -24, 0);
+    addSpot(23, 0, 24, 0);
 
     const fallbackTexture = (label: string) => {
       const canvas = document.createElement('canvas');
@@ -247,13 +304,19 @@ function App() {
       scene.add(group);
     };
 
-    // A curated first collection: memories, people, places and journeys.
+    // Three connected exhibitions: the main salon, a travel wing and a people wing.
     addArtwork(artworks[0], new THREE.Vector3(-7.2, 2.7, -8.15), 0, 2.7, 1.9);
     addArtwork(artworks[1], new THREE.Vector3(-2.35, 2.7, -8.15), 0, 2.7, 1.9);
     addArtwork(artworks[2], new THREE.Vector3(2.35, 2.7, -8.15), 0, 2.7, 1.9);
     addArtwork(artworks[3], new THREE.Vector3(7.2, 2.7, -8.15), 0, 2.7, 1.9);
-    addArtwork(artworks[4], new THREE.Vector3(-10.15, 2.65, 0), Math.PI / 2, 2.5, 1.85);
-    addArtwork(artworks[5], new THREE.Vector3(10.15, 2.65, 0), -Math.PI / 2, 2.5, 1.85);
+    addArtwork(artworks[4], new THREE.Vector3(-10.15, 2.65, -5.6), Math.PI / 2, 2.5, 1.85);
+    addArtwork(artworks[5], new THREE.Vector3(10.15, 2.65, -5.6), -Math.PI / 2, 2.5, 1.85);
+
+    // Artworks continue into both side galleries so the visitor has a reason to explore.
+    addArtwork(artworks[6], new THREE.Vector3(-24.15, 2.65, -1.8), Math.PI / 2, 2.8, 2.0);
+    addArtwork(artworks[7], new THREE.Vector3(24.15, 2.65, -1.8), -Math.PI / 2, 2.8, 2.0);
+    addArtwork(artworks[8], new THREE.Vector3(-18, 2.7, -8.15), 0, 2.8, 2.0);
+    addArtwork(artworks[9], new THREE.Vector3(18, 2.7, -8.15), 0, 2.8, 2.0);
 
     // Minimal bench and sculptural planters keep the room from feeling like an empty test scene.
     const benchWood = new THREE.MeshStandardMaterial({ color: '#534235', roughness: 0.48 });
@@ -279,6 +342,8 @@ function App() {
     };
     addPlant(-9.5, 7.1);
     addPlant(9.5, 7.1);
+    addPlant(-20.5, 6.9);
+    addPlant(20.5, 6.9);
 
     // A softly lit sculpture plinth in the centre, kept clear of the walking route.
     const plinthMat = new THREE.MeshStandardMaterial({ color: '#b8ad9d', roughness: 0.56 });
@@ -419,18 +484,31 @@ function App() {
         right.set(Math.cos(yaw), 0, -Math.sin(yaw));
         direction.copy(forward).multiplyScalar(yInput).addScaledVector(right, xInput).normalize();
         const speed = (keys.has('shift') ? 4.1 : 2.55) * dt;
-        const nextX = THREE.MathUtils.clamp(avatar.position.x + direction.x * speed, -9.45, 9.45);
+        const nextX = THREE.MathUtils.clamp(avatar.position.x + direction.x * speed, -24.3, 24.3);
         const nextZ = THREE.MathUtils.clamp(avatar.position.z + direction.z * speed, -7.45, 8.1);
         const blockers = [
           { minX: -7.55, maxX: -3.85, minZ: 0.65, maxZ: 1.75 },
           { minX: 4.20, maxX: 5.60, minZ: 1.00, maxZ: 2.40 },
         ];
-        const blocked = (x: number, z: number) => blockers.some((box) =>
-          x > box.minX - 0.34 && x < box.maxX + 0.34 && z > box.minZ - 0.34 && z < box.maxZ + 0.34,
-        );
+        const blocked = (x: number, z: number) => {
+          const furnitureBlocked = blockers.some((box) =>
+            x > box.minX - 0.34 && x < box.maxX + 0.34 && z > box.minZ - 0.34 && z < box.maxZ + 0.34,
+          );
+          const partitionBlocked = Math.abs(Math.abs(x) - roomHalfWidth) < 0.58 && Math.abs(z) > 2.42;
+          return furnitureBlocked || partitionBlocked;
+        };
         if (!blocked(nextX, avatar.position.z)) avatar.position.x = nextX;
         if (!blocked(avatar.position.x, nextZ)) avatar.position.z = nextZ;
         avatar.rotation.y = Math.atan2(direction.x, -direction.z);
+      }
+      const nextRoom = avatar.position.x < -roomHalfWidth - 0.5
+        ? 'Journeys & places'
+        : avatar.position.x > roomHalfWidth + 0.5
+          ? 'Little moments'
+          : 'The moments we keep';
+      if (nextRoom !== activeRoomRef.current) {
+        activeRoomRef.current = nextRoom;
+        setActiveRoom(nextRoom);
       }
       const walkPhase = clock.elapsedTime * (keys.has('shift') ? 10 : 7.2);
       leftLeg.rotation.x = moving ? Math.sin(walkPhase) * 0.48 : THREE.MathUtils.damp(leftLeg.rotation.x, 0, 10, dt);
@@ -440,7 +518,7 @@ function App() {
       avatar.position.y = moving ? Math.abs(Math.sin(walkPhase * 2)) * 0.035 : 0;
 
       desiredCamera.set(
-        THREE.MathUtils.clamp(avatar.position.x - Math.sin(yaw) * 4.35, -10.0, 10.0),
+        THREE.MathUtils.clamp(avatar.position.x - Math.sin(yaw) * 4.35, -24.7, 24.7),
         camera.position.y,
         THREE.MathUtils.clamp(avatar.position.z + Math.cos(yaw) * 4.35, -8.0, 8.5),
       );
@@ -531,14 +609,14 @@ function App() {
         <>
           <div className="gallery-heading">
             <div className="eyebrow">EXHIBITION · 001</div>
-            <div className="room-title">The moments we keep</div>
-            <div className="room-subtitle">A collection of people, places and little things.</div>
+            <div className="room-title">{activeRoom}</div>
+            <div className="room-subtitle">Move between the connected exhibitions.</div>
           </div>
-          <div className="collection-counter"><span>01</span><i /> <span>01 ROOM</span></div>
+          <div className="collection-counter"><span>03</span><i /> <span>CONNECTED ROOMS</span></div>
           {hintVisible && !selectedArtwork && (
             <div className="interaction-hint">
               <span className="hint-spark">✳</span>
-              <div><strong>Take a closer look</strong><small>Click a photograph to open its story</small></div>
+              <div><strong>Take a closer look</strong><small>Click a photograph or walk near it and press E</small></div>
               <button aria-label="Dismiss hint" onClick={() => setHintVisible(false)}>×</button>
             </div>
           )}
@@ -546,6 +624,8 @@ function App() {
             <div className="control-pair"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>MOVE</span></div>
             <div className="control-separator" />
             <div className="control-pair"><span className="mouse-icon">⌖</span><span>DRAG TO LOOK</span></div>
+            <div className="control-separator" />
+            <div className="control-pair"><kbd>E</kbd><span>VIEW ART</span></div>
             <div className="control-separator" />
             <div className="control-pair"><kbd>SHIFT</kbd><span>WALK FASTER</span></div>
           </div>
