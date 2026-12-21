@@ -112,7 +112,7 @@ button { font: inherit; }
   .exit-button { right: 22px; bottom: 24px; }
   .mobile-joystick { position: absolute; z-index: 3; left: 20px; bottom: 76px; width: 104px; height: 104px; display: grid; place-items: center; touch-action: none; }
   .joystick-ring { width: 100%; height: 100%; border: 1px solid rgba(241,232,218,.28); border-radius: 50%; background: rgba(25,24,22,.36); backdrop-filter: blur(8px); display: grid; place-items: center; }
-  .joystick-knob { width: 38px; height: 38px; border-radius: 50%; background: rgba(205,177,139,.75); border: 1px solid rgba(255,255,255,.38); box-shadow: 0 4px 15px rgba(0,0,0,.25); }
+  .joystick-knob { width: 38px; height: 38px; border-radius: 50%; background: rgba(205,177,139,.75); border: 1px solid rgba(255,255,255,.38); box-shadow: 0 4px 15px rgba(0,0,0,.25); transition: transform .045s linear; }
   .artwork-overlay { padding: 14px; }
   .artwork-card { display: flex; flex-direction: column; width: min(520px, 94vw); min-height: 0; max-height: 90vh; overflow: auto; }
   .artwork-image-wrap, .artwork-image-wrap img { min-height: 220px; max-height: 42vh; }
