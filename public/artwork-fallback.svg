@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#514a40"/>
+      <stop offset="1" stop-color="#b99b76"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#e9d7bb" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#e9d7bb" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1100" height="800" fill="url(#bg)"/>
+  <circle cx="780" cy="210" r="420" fill="url(#glow)"/>
+  <path d="M0 640 280 390 470 570 710 300 1100 650V800H0Z" fill="#292722" fill-opacity=".25"/>
+  <path d="M0 710 310 510 500 660 760 430 1100 690V800H0Z" fill="#292722" fill-opacity=".35"/>
+  <text x="550" y="740" fill="#f1e8da" font-family="Georgia,serif" font-size="26" text-anchor="middle" letter-spacing="6">ATELIER · MEMORY STUDY</text>
+</svg>
