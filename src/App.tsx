@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
+import { initializeAnalytics, trackEvent } from './analytics';
 
 type Artwork = {
   id: string;
@@ -127,6 +128,18 @@ function App() {
   const selectedArtworkRef = useRef(selectedArtwork);
   enteredRef.current = entered;
   selectedArtworkRef.current = selectedArtwork;
+
+  useEffect(() => {
+    initializeAnalytics();
+  }, []);
+
+  useEffect(() => {
+    if (selectedArtwork) trackEvent('artwork_open', { artwork: selectedArtwork.id, title: selectedArtwork.title });
+  }, [selectedArtwork]);
+
+  useEffect(() => {
+    trackEvent('exhibition_room_view', { room: activeRoom });
+  }, [activeRoom]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -667,7 +680,7 @@ function App() {
           <div className="welcome-kicker"><span /> AN IMMERSIVE PHOTO EXPERIENCE</div>
           <h1>Some moments<br /><em>deserve a place.</em></h1>
           <p>Step inside. Take your time. Let the memories find you.</p>
-          <button className="enter-button" onClick={() => setEntered(true)}>
+          <button className="enter-button" onClick={() => { trackEvent('gallery_enter'); setEntered(true); }}>
             <span>Enter the gallery</span><span className="button-arrow">↗</span>
           </button>
           <div className="asset-status">
